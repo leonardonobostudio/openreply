@@ -28,6 +28,21 @@ export const authConfig = {
       : Resend({
           apiKey: process.env.RESEND_API_KEY ?? "missing-resend-api-key",
           from: emailFrom,
+          // EMAIL_LOG_LINKS=true: no email is sent; the magic link is printed
+          // to the server logs instead (for single-owner instances without SMTP).
+          ...(process.env.EMAIL_LOG_LINKS === "true"
+            ? {
+                sendVerificationRequest: async ({
+                  identifier,
+                  url,
+                }: {
+                  identifier: string;
+                  url: string;
+                }) => {
+                  console.log(`[auth] login link for ${identifier}: ${url}`);
+                },
+              }
+            : {}),
         }),
   ],
   callbacks: {
